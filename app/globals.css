@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  border-color: rgba(240, 234, 255, 0.06);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(255, 47, 164, 0.14) 0%, transparent 35%),
+    radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.18) 0%, transparent 30%),
+    radial-gradient(circle at 50% 90%, rgba(120, 80, 200, 0.08) 0%, transparent 40%),
+    linear-gradient(160deg, #0D0D11 0%, #12121a 60%, #0D0D11 100%);
+}
+
+/* ---- Custom slider thumb ---- */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #A855F7;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+  cursor: pointer;
+  border: 2px solid rgba(240, 234, 255, 0.2);
+  transition: box-shadow 200ms ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.55);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #A855F7;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+  cursor: pointer;
+  border: 2px solid rgba(240, 234, 255, 0.2);
+}
+
+@layer components {
+  .surface-card {
+    @apply rounded-2xl border border-white/[0.06] bg-surface/80 p-6 shadow-neon backdrop-blur-lg;
+  }
+
+  .neon-button {
+    @apply relative overflow-hidden rounded-xl bg-gradient-to-br from-electric via-fuchsia-500 to-hotpink
+      px-5 py-3.5 font-semibold text-offwhite shadow-cta-glow
+      transition-all duration-200
+      hover:scale-[1.015] hover:brightness-110
+      active:scale-[0.975] active:duration-75
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:hover:brightness-100;
+  }
+
+  .ghost-button {
+    @apply rounded-xl border border-white/[0.08] bg-white/5 px-4 py-2.5
+      text-sm font-medium text-offwhite
+      transition-all duration-150
+      hover:bg-white/10 hover:border-white/[0.12]
+      active:scale-[0.975] active:duration-75
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white/5;
+  }
+}
+
+/* ---- Keyframe animations ---- */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.03; }
+  50% { opacity: 0.07; }
+}
+
+.shimmer-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+.skeleton-pulse {
+  animation: pulse-soft 1.5s ease-in-out infinite;
+}
