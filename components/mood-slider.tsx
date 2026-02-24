@@ -1,3 +1,5 @@
+"use client";
+
 import { motion } from "framer-motion";
 
 interface MoodSliderProps {
@@ -5,71 +7,81 @@ interface MoodSliderProps {
   onChange: (value: number) => void;
 }
 
-const moodMap: Record<number, { label: string; emoji: string }> = {
-  1: { label: "Teasing", emoji: "😌" },
-  2: { label: "Sassy", emoji: "😏" },
-  3: { label: "Dramatic", emoji: "😤" },
-  4: { label: "Extra", emoji: "🔥" },
-  5: { label: "Filmy Chaos", emoji: "🎬" },
+const moodMap: Record<number, { label: string; emoji: string; color: string }> = {
+  1: { label: "Teasing", emoji: "😌", color: "text-muted" },
+  2: { label: "Sassy", emoji: "😏", color: "text-cream/80" },
+  3: { label: "Dramatic", emoji: "😤", color: "text-cream" },
+  4: { label: "Extra", emoji: "🔥", color: "text-burgundy-light" },
+  5: { label: "Filmy Chaos", emoji: "🎬", color: "text-burgundy" },
 };
 
 export function MoodSlider({ mood, onChange }: MoodSliderProps) {
   const moodDetails = moodMap[mood] ?? moodMap[3];
+  const progress = ((mood - 1) / 4) * 100;
 
-  // Gradient stops shift based on mood intensity
-  const trackGradient =
-    mood <= 2
-      ? "linear-gradient(to right, rgba(155,143,187,0.25), rgba(168,85,247,0.3))"
-      : mood <= 4
-        ? "linear-gradient(to right, rgba(168,85,247,0.25), rgba(217,70,239,0.35))"
-        : "linear-gradient(to right, rgba(168,85,247,0.25), rgba(255,47,164,0.4))";
+  const trackGradient = `linear-gradient(to right, 
+    rgba(122,27,27,0.4) 0%, 
+    rgba(155,44,44,0.5) ${progress}%, 
+    rgba(232,228,222,0.08) ${progress}%
+  )`;
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <label
           htmlFor="mood"
-          className="text-[0.8125rem] font-semibold text-offwhite"
+          className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted"
         >
-          Mood Level
+          Drama Level
         </label>
         <motion.span
           key={mood}
-          initial={{ scale: 0.8, opacity: 0, rotate: -3 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/5 px-3 py-1 text-sm text-offwhite"
+          initial={{ scale: 0.7, opacity: 0, y: -5 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 500, damping: 25 }}
+          className={`inline-flex items-center gap-2 rounded-full border border-cream/[0.08] bg-cream/[0.04] px-3.5 py-1.5 text-sm font-semibold backdrop-blur-sm ${moodDetails.color}`}
         >
-          <span>{moodDetails.emoji}</span>
-          <span className="font-medium">{moodDetails.label}</span>
+          <motion.span
+            key={`emoji-${mood}`}
+            initial={{ rotate: -20, scale: 0.5 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 400, damping: 15 }}
+            className="text-base"
+          >
+            {moodDetails.emoji}
+          </motion.span>
+          {moodDetails.label}
         </motion.span>
       </div>
 
-      <input
-        id="mood"
-        type="range"
-        min={1}
-        max={5}
-        step={1}
-        value={mood}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-lg"
-        style={{ background: trackGradient }}
-      />
+      <div className="relative py-1">
+        <input
+          id="mood"
+          type="range"
+          min={1}
+          max={5}
+          step={1}
+          value={mood}
+          onChange={(event) => onChange(Number(event.target.value))}
+          className="w-full cursor-pointer"
+          style={{ background: trackGradient }}
+        />
+      </div>
 
-      <div className="flex justify-between text-xs text-muted">
+      <div className="flex justify-between">
         {[1, 2, 3, 4, 5].map((value) => (
-          <button
+          <motion.button
             key={value}
             type="button"
+            whileTap={{ scale: 0.9 }}
             onClick={() => onChange(value)}
-            className={`rounded-lg px-2.5 py-1 transition-all duration-150 ${mood === value
-                ? "border border-electric/30 bg-electric/12 text-offwhite"
-                : "border border-transparent hover:bg-white/[0.06]"
+            className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition-all duration-200 ${mood === value
+              ? "border border-burgundy/40 bg-burgundy/15 text-cream shadow-[0_0_12px_rgba(122,27,27,0.15)]"
+              : "text-dim hover:bg-cream/[0.06] hover:text-muted"
               }`}
           >
             {value}
-          </button>
+          </motion.button>
         ))}
       </div>
     </div>

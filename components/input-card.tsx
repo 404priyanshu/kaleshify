@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { MoodSlider } from "@/components/mood-slider";
 import { RELATIONSHIP_OPTIONS, type Relationship } from "@/lib/types";
 
@@ -16,12 +16,19 @@ interface InputCardProps {
   onGenerate: () => void;
 }
 
-const placeholders = [
+const FALLBACK_PLACEHOLDERS = [
   "Usne poora din seen karke reply nahi kiya…",
   "Mummy ne phir se comparison shuru kar di…",
   "Bhai ne bina pooche mera charger le liya…",
   "Crush ne story pe react kiya but DM nahi kara…",
 ];
+
+const relationshipEmoji: Record<string, string> = {
+  Boyfriend: "💔",
+  Husband: "🙄",
+  Brother: "😤",
+  Crush: "🥺",
+};
 
 export function InputCard({
   event,
@@ -34,72 +41,99 @@ export function InputCard({
   onGenerate,
 }: InputCardProps) {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [aiPlaceholders, setAiPlaceholders] = useState<string[] | null>(null);
 
+  // Fetch AI-generated placeholders on mount
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/placeholders")
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data: { placeholders: string[] }) => {
+        if (!cancelled && data.placeholders?.length > 0) {
+          setAiPlaceholders(data.placeholders);
+          setPlaceholderIndex(0);
+        }
+      })
+      .catch(() => {
+        // Silently fall back to hardcoded placeholders
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const activePlaceholders = aiPlaceholders ?? FALLBACK_PLACEHOLDERS;
+
+  // Cycle through placeholders
   useEffect(() => {
     const interval = setInterval(() => {
-      setPlaceholderIndex((prev) => (prev + 1) % placeholders.length);
+      setPlaceholderIndex((prev) => (prev + 1) % activePlaceholders.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, []);
+  }, [activePlaceholders]);
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.1, ease: "easeOut" }}
-      className="surface-card space-y-6"
+      transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+      className="surface-card space-y-7"
     >
       {/* Title + Subtitle */}
       <div>
-        <h2 className="font-heading text-[1.75rem] leading-none tracking-[0.04em] text-offwhite sm:text-[2rem]">
-          Scene Setup
+        <h2 className="font-heading text-[2rem] leading-none tracking-[0.04em] text-cream sm:text-[2.25rem]">
+          Scene Setup <span className="italic text-burgundy-light">✦</span>
         </h2>
-        <p className="mt-1.5 text-[0.8125rem] text-muted">
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
           Tell us what went down. We&apos;ll write the script.
         </p>
       </div>
 
       {/* Textarea */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <label
           htmlFor="event"
-          className="text-[0.8125rem] font-semibold text-offwhite"
+          className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted"
         >
           What happened today?
         </label>
-        <textarea
-          id="event"
-          value={event}
-          onChange={(input) => onEventChange(input.target.value)}
-          placeholder={placeholders[placeholderIndex]}
-          maxLength={500}
-          className="min-h-[160px] w-full resize-y rounded-xl border border-white/[0.06] bg-charcoal/70 px-4 py-3 text-sm leading-relaxed text-offwhite placeholder:text-dim outline-none transition-all duration-200 focus:border-electric/40 focus:shadow-[0_0_0_3px_rgba(168,85,247,0.12)]"
-        />
-        {event.length > 400 && (
-          <p className="text-xs text-muted">
-            Drama mein edit karo — concise = better kalesh.
-          </p>
-        )}
+        <div className="group relative">
+          <textarea
+            id="event"
+            value={event}
+            onChange={(input) => onEventChange(input.target.value)}
+            placeholder={activePlaceholders[placeholderIndex]}
+            maxLength={500}
+            className="min-h-[140px] w-full resize-none rounded-xl border border-cream/[0.08] bg-cream/[0.02] px-4 py-3.5 text-[0.9375rem] leading-relaxed text-cream placeholder:text-dim/70 outline-none transition-all duration-300 focus:border-burgundy/40 focus:bg-cream/[0.04] focus:shadow-[0_0_0_3px_rgba(122,27,27,0.1),0_0_30px_rgba(122,27,27,0.05)]"
+          />
+          <div className="pointer-events-none absolute bottom-3 right-3 rounded-md bg-cream/[0.04] px-2 py-0.5 text-[0.6875rem] text-dim">
+            {event.length}/500
+          </div>
+        </div>
       </div>
 
-      {/* Relationship Selector — Segmented Button Group */}
-      <div className="space-y-2">
-        <label className="text-[0.8125rem] font-semibold text-offwhite">
+      {/* Relationship Selector */}
+      <div className="space-y-2.5">
+        <label className="text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-muted">
           Relationship
         </label>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {RELATIONSHIP_OPTIONS.map((option) => (
-            <button
+            <motion.button
               key={option}
               type="button"
+              whileTap={{ scale: 0.95 }}
               onClick={() => onRelationshipChange(option)}
-              className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-150 ${relationship === option
-                  ? "border-electric/30 bg-electric/12 text-offwhite"
-                  : "border-white/[0.08] bg-transparent text-muted hover:bg-white/[0.04] hover:text-offwhite"
+              className={`group relative flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition-all duration-200 ${relationship === option
+                ? "border-burgundy/40 bg-burgundy/[0.12] text-cream shadow-[0_0_20px_rgba(122,27,27,0.1)]"
+                : "border-cream/[0.06] bg-cream/[0.02] text-muted hover:border-cream/[0.12] hover:bg-cream/[0.04] hover:text-cream"
                 }`}
             >
-              {option}
-            </button>
+              <span className="text-base">{relationshipEmoji[option]}</span>
+              <span>{option}</span>
+            </motion.button>
           ))}
         </div>
       </div>
@@ -108,14 +142,28 @@ export function InputCard({
       <MoodSlider mood={mood} onChange={onMoodChange} />
 
       {/* Generate CTA */}
-      <button
+      <motion.button
         type="button"
-        className={`neon-button w-full text-[0.875rem] ${isLoading ? "shimmer-overlay" : ""}`}
+        whileTap={{ scale: 0.97 }}
+        className={`neon-button w-full text-base ${isLoading ? "shimmer-overlay" : ""}`}
         onClick={onGenerate}
         disabled={isLoading}
       >
-        {isLoading ? "Generating..." : "Generate Kalesh 😈"}
-      </button>
+        {isLoading ? (
+          <span className="flex items-center justify-center gap-2">
+            <motion.span
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+              className="inline-block"
+            >
+              ✦
+            </motion.span>
+            Generating...
+          </span>
+        ) : (
+          "Generate Kalesh ✦"
+        )}
+      </motion.button>
     </motion.section>
   );
 }

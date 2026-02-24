@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Bebas_Neue, Space_Grotesk } from "next/font/google";
+import { Playfair_Display, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 
-const headingFont = Bebas_Neue({
+const headingFont = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-heading",
-  weight: "400",
+  weight: ["400", "500", "600", "700"],
 });
 
-const bodyFont = Space_Grotesk({
+const bodyFont = Cormorant_Garamond({
   subsets: ["latin"],
   variable: "--font-body",
   weight: ["400", "500", "600", "700"],
@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${headingFont.variable} ${bodyFont.variable} bg-charcoal font-body text-offwhite antialiased`}
+        className={`${headingFont.variable} ${bodyFont.variable} bg-charcoal font-body text-cream antialiased`}
       >
         {children}
       </body>

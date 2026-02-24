@@ -14,21 +14,24 @@ interface OutputSectionProps {
   onMakeLight: () => void;
 }
 
-/* ---- Stagger delay for cascade reveal ---- */
 const cascade = (i: number) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.4, delay: i * 0.12, ease: "easeOut" as const },
+  initial: { opacity: 0, y: 25, scale: 0.97 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  transition: {
+    duration: 0.5,
+    delay: i * 0.1,
+    ease: [0.22, 1, 0.36, 1] as const,
+  },
 });
 
 const loadingMessages = [
-  "Kalesh craft ho raha hai…",
-  "Drama level calculate ho raha hai…",
-  "Arguments load ho rahe hain…",
-  "Filmy dialogues likh rahe hain…",
+  "Kalesh craft ho raha hai… ✍️",
+  "Drama level calculate ho raha hai… 📊",
+  "Arguments load ho rahe hain… 💣",
+  "Filmy dialogues likh rahe hain… 🎬",
+  "Spice level adjust ho raha hai… 🌶️",
 ];
 
-/* ---- Loading skeleton ---- */
 function LoadingSkeleton() {
   const [msgIndex, setMsgIndex] = useState(0);
 
@@ -45,39 +48,58 @@ function LoadingSkeleton() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="grid gap-4"
+      className="flex min-h-[400px] flex-col items-center justify-center gap-6"
     >
-      {[60, 80, 45, 70].map((width, i) => (
-        <div
-          key={i}
-          className="skeleton-pulse rounded-2xl border border-white/[0.06] bg-surface/80 p-6"
-        >
-          <div
-            className="h-4 rounded-lg bg-white/[0.04]"
-            style={{ width: `${width}%` }}
-          />
-          {i === 1 && (
-            <>
-              <div className="mt-3 h-3 w-[90%] rounded-lg bg-white/[0.03]" />
-              <div className="mt-2 h-3 w-[75%] rounded-lg bg-white/[0.03]" />
-            </>
-          )}
-        </div>
-      ))}
-      <motion.p
-        key={msgIndex}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="text-center text-xs text-dim"
+      {/* Animated ornament */}
+      <motion.div
+        animate={{
+          scale: [1, 1.2, 1],
+          rotate: [0, 10, -10, 0],
+        }}
+        transition={{
+          duration: 2,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="text-5xl"
       >
-        {loadingMessages[msgIndex]}
-      </motion.p>
+        ✦
+      </motion.div>
+
+      {/* Loading bars */}
+      <div className="flex w-full max-w-[200px] gap-1.5">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <motion.div
+            key={i}
+            className="h-1.5 flex-1 rounded-full bg-burgundy/30"
+            animate={{ opacity: [0.3, 1, 0.3] }}
+            transition={{
+              duration: 1,
+              repeat: Infinity,
+              delay: i * 0.15,
+              ease: "easeInOut",
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Rotating message */}
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={msgIndex}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.3 }}
+          className="text-[0.9375rem] font-medium text-muted italic"
+        >
+          {loadingMessages[msgIndex]}
+        </motion.p>
+      </AnimatePresence>
     </motion.div>
   );
 }
 
-/* ---- Numbered argument block ---- */
 function ArgumentBlock({
   title,
   items,
@@ -88,28 +110,30 @@ function ArgumentBlock({
   delay: number;
 }) {
   return (
-    <motion.article className="surface-card space-y-3" {...cascade(delay)}>
-      <h4 className="font-heading text-[1.25rem] leading-none tracking-[0.04em] text-offwhite sm:text-[1.5rem]">
+    <motion.article className="surface-card space-y-4" {...cascade(delay)}>
+      <h4 className="font-heading text-[1.4rem] leading-none tracking-[0.04em] text-cream sm:text-[1.6rem]">
         {title}
       </h4>
-      <ol className="space-y-3">
+      <ol className="space-y-2.5">
         {items.map((line, index) => (
-          <li
+          <motion.li
             key={`${title}-${index}`}
-            className="flex gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 pl-4 text-[0.9375rem] leading-relaxed text-offwhite/90"
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: delay * 0.1 + index * 0.08, duration: 0.4 }}
+            className="group flex gap-3 rounded-xl border border-cream/[0.04] bg-cream/[0.02] p-3.5 text-[0.9375rem] leading-relaxed text-cream/90 transition-all duration-200 hover:border-burgundy/20 hover:bg-burgundy/[0.03]"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-electric/15 text-xs font-semibold text-electric">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-burgundy/20 to-burgundy-light/20 text-xs font-bold text-burgundy-light">
               {index + 1}
             </span>
-            <span>{line}</span>
-          </li>
+            <span className="pt-0.5">{line}</span>
+          </motion.li>
         ))}
       </ol>
     </motion.article>
   );
 }
 
-/* ---- One-liner block ---- */
 function OneLinerBlock({
   items,
   delay,
@@ -118,25 +142,27 @@ function OneLinerBlock({
   delay: number;
 }) {
   return (
-    <motion.article className="surface-card space-y-3" {...cascade(delay)}>
-      <h4 className="font-heading text-[1.25rem] leading-none tracking-[0.04em] text-offwhite sm:text-[1.5rem]">
+    <motion.article className="surface-card space-y-4" {...cascade(delay)}>
+      <h4 className="font-heading text-[1.4rem] leading-none tracking-[0.04em] text-cream sm:text-[1.6rem]">
         Killer One-Liners 🎤
       </h4>
-      <div className="space-y-0 divide-y divide-white/[0.04]">
+      <div className="space-y-0 divide-y divide-cream/[0.04]">
         {items.map((line, index) => (
-          <p
+          <motion.p
             key={`oneliner-${index}`}
-            className="py-3 text-[1rem] font-medium leading-relaxed text-offwhite/90"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: delay * 0.1 + index * 0.1, duration: 0.4 }}
+            className="py-3.5 text-[1rem] font-medium leading-relaxed text-cream/90 italic"
           >
-            {line}
-          </p>
+            &ldquo;{line}&rdquo;
+          </motion.p>
         ))}
       </div>
     </motion.article>
   );
 }
 
-/* ---- Main Output Section ---- */
 export function OutputSection({
   result,
   isLoading,
@@ -160,7 +186,7 @@ export function OutputSection({
             transition={{ duration: 0.3 }}
             className="grid gap-4"
           >
-            {/* Title — hero card with ambient gradient */}
+            {/* Title card */}
             <motion.article
               className="surface-card relative overflow-hidden"
               {...cascade(0)}
@@ -169,12 +195,16 @@ export function OutputSection({
                 className="pointer-events-none absolute inset-0 rounded-2xl"
                 style={{
                   background:
-                    "radial-gradient(at top left, rgba(168, 85, 247, 0.08), transparent)",
+                    "radial-gradient(ellipse at top left, rgba(122, 27, 27, 0.08), transparent 60%), " +
+                    "radial-gradient(ellipse at bottom right, rgba(196, 162, 101, 0.05), transparent 60%)",
                 }}
               />
               <div className="relative">
-                <h3 className="font-heading text-[2rem] leading-[0.95] tracking-[0.02em] text-electric sm:text-[2.5rem]">
-                  {result.title}
+                <p className="mb-2 text-[0.6875rem] font-bold uppercase tracking-[0.15em] text-burgundy/60">
+                  Kalesh Title
+                </p>
+                <h3 className="font-heading text-[2.25rem] leading-[0.9] tracking-[0.02em] sm:text-[2.75rem]">
+                  <span className="gradient-text italic">{result.title}</span>
                 </h3>
               </div>
             </motion.article>
@@ -189,93 +219,136 @@ export function OutputSection({
             {/* One-Liners */}
             <OneLinerBlock items={result.oneLiners} delay={2} />
 
-            {/* Overdramatic Statement — dramatic callout */}
+            {/* Overdramatic Statement */}
             <motion.article
-              className="surface-card space-y-3"
+              className="surface-card relative overflow-hidden"
               {...cascade(3)}
-              style={{
-                ...(cascade(3).initial as object),
-                ...{ scale: 0.97 },
-              }}
             >
-              <h4 className="font-heading text-[1.25rem] leading-none tracking-[0.04em] text-offwhite sm:text-[1.5rem]">
-                The Final Verdict 🎭
-              </h4>
-              <div className="relative rounded-xl border-l-[3px] border-hotpink bg-hotpink/[0.06] py-4 pl-5 pr-4">
-                <span
-                  className="pointer-events-none absolute left-3 top-1 select-none font-heading text-[3rem] leading-none text-hotpink/[0.12]"
-                  aria-hidden="true"
-                >
-                  &ldquo;
-                </span>
-                <p className="relative text-[1.0625rem] font-medium leading-[1.7] text-offwhite/90">
-                  {result.overdramaticStatement}
-                </p>
+              <div
+                className="pointer-events-none absolute inset-0 rounded-2xl"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at bottom, rgba(122, 27, 27, 0.06), transparent 70%)",
+                }}
+              />
+              <div className="relative space-y-3">
+                <h4 className="font-heading text-[1.4rem] leading-none tracking-[0.04em] text-cream sm:text-[1.6rem]">
+                  The Final Verdict 🎭
+                </h4>
+                <div className="relative rounded-xl border-l-[3px] border-burgundy/60 bg-gradient-to-r from-burgundy/[0.08] to-transparent py-4 pl-5 pr-4">
+                  <span
+                    className="pointer-events-none absolute left-4 top-0 select-none font-heading text-[4rem] leading-none text-burgundy/[0.15]"
+                    aria-hidden="true"
+                  >
+                    &ldquo;
+                  </span>
+                  <p className="relative text-[1.0625rem] font-medium leading-[1.7] text-cream italic">
+                    {result.overdramaticStatement}
+                  </p>
+                </div>
               </div>
             </motion.article>
 
-            {/* Action buttons — below output */}
+            {/* Action buttons */}
             <motion.div
-              className="flex flex-wrap gap-2 pt-1"
+              className="flex flex-wrap gap-2 pt-2"
               {...cascade(4)}
             >
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={onCopy}
                 className="ghost-button"
                 disabled={isLoading}
               >
-                <motion.span
-                  key={copied ? "copied" : "copy"}
-                  initial={{ scale: 0.95 }}
-                  animate={{ scale: 1 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {copied ? "Copied ✓" : "Copy Karo 📋"}
-                </motion.span>
-              </button>
-              <button
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={copied ? "copied" : "copy"}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    {copied ? "Copied ✓" : "Copy 📋"}
+                  </motion.span>
+                </AnimatePresence>
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={onRegenerate}
                 className="ghost-button"
                 disabled={isLoading}
               >
-                Ek Aur Baar 🔄
-              </button>
-              <button
+                Ek Aur Baar ↻
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={onMoreSavage}
-                className="ghost-button border-hotpink/20 hover:border-hotpink/30"
+                className="ghost-button border-burgundy/15 hover:border-burgundy/30 hover:bg-burgundy/[0.06]"
                 disabled={isLoading}
               >
-                Aur Tez Karo 🔥
-              </button>
-              <button
+                Aur Tez 🔥
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={onMakeLight}
                 className="ghost-button"
                 disabled={isLoading}
               >
                 Thoda Halka 🕊️
-              </button>
+              </motion.button>
             </motion.div>
           </motion.div>
         ) : (
           /* Empty state */
           <motion.div
             key="empty"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex min-h-[300px] items-center justify-center rounded-2xl border border-dashed border-white/[0.1] bg-surface/40"
+            className="flex min-h-[400px] flex-col items-center justify-center gap-5 rounded-2xl border border-dashed border-cream/[0.08] bg-cream/[0.01]"
           >
+            <motion.div
+              animate={{
+                y: [0, -8, 0],
+                rotate: [0, 5, -5, 0],
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="text-6xl"
+            >
+              🎭
+            </motion.div>
             <div className="space-y-2 text-center">
-              <p className="text-[1rem] font-medium text-offwhite">
+              <p className="font-heading text-[1.5rem] tracking-[0.04em] text-cream italic">
                 Yahan kalesh aayega.
               </p>
-              <p className="text-[0.8125rem] text-muted">
-                Pehle apna scene describe karo — baaki AI pe chhod do. 😈
+              <p className="text-[0.875rem] text-muted">
+                Pehle apna scene describe karo — baaki AI pe chhod do.
               </p>
+            </div>
+            <div className="flex gap-1">
+              {["😌", "😏", "😤", "🔥", "🎬"].map((emoji, i) => (
+                <motion.span
+                  key={i}
+                  animate={{ opacity: [0.3, 1, 0.3] }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    delay: i * 0.3,
+                    ease: "easeInOut",
+                  }}
+                  className="text-lg"
+                >
+                  {emoji}
+                </motion.span>
+              ))}
             </div>
           </motion.div>
         )}
